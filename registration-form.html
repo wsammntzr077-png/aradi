@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>قطع الأراضي – تسجيل</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0b1120;
+      --surface:   #111827;
+      --border:    #1f2e47;
+      --accent:    #3b82f6;
+      --accent2:   #06b6d4;
+      --gold:      #f59e0b;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --success:   #10b981;
+      --error:     #ef4444;
+      --radius:    14px;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,.07) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridMove {
+      0%   { background-position: 0 0; }
+      100% { background-position: 48px 48px; }
+    }
+
+    /* glowing orbs */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(59,130,246,.15) 0%, transparent 70%);
+      top: -200px; left: -200px;
+      pointer-events: none;
+      animation: orbFloat 12s ease-in-out infinite alternate;
+    }
+    @keyframes orbFloat {
+      0%   { transform: translate(0,0); }
+      100% { transform: translate(120px, 80px); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+      z-index: 1;
+      box-shadow:
+        0 0 0 1px rgba(59,130,246,.1),
+        0 32px 80px rgba(0,0,0,.5),
+        inset 0 1px 0 rgba(255,255,255,.05);
+      animation: slideUp .6s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(32px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* top accent line */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 32px; left: 32px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .logo-wrap {
+      width: 64px; height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(59,130,246,.35);
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 8px 24px rgba(59,130,246,.35); }
+      50%      { box-shadow: 0 8px 40px rgba(59,130,246,.6); }
+    }
+
+    .logo-wrap svg { width: 32px; height: 32px; fill: white; }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, var(--text), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeIn .5s ease both;
+    }
+    .field:nth-child(1) { animation-delay: .1s; }
+    .field:nth-child(2) { animation-delay: .2s; }
+    .field:nth-child(3) { animation-delay: .3s; }
+    .field:nth-child(4) { animation-delay: .4s; }
+    @keyframes fadeIn {
+      from { opacity:0; transform:translateX(16px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+
+    label {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    label .req { color: var(--accent); font-size: .7rem; }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap svg {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px; height: 18px;
+      color: var(--muted);
+      pointer-events: none;
+      transition: color .2s;
+    }
+    .input-wrap.textarea-wrap svg {
+      top: 16px;
+      transform: none;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(255,255,255,.04);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 44px 13px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: .95rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color .25s, background .25s, box-shadow .25s;
+      direction: rtl;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      padding-top: 13px;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      background: rgba(59,130,246,.06);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+    }
+    input:focus + svg, textarea:focus + svg { color: var(--accent); }
+
+    input.error, textarea.error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(239,68,68,.12);
+    }
+
+    .err-msg {
+      font-size: .78rem;
+      color: var(--error);
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    .err-msg.show { display: flex; }
+
+    .btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: white;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform .15s, box-shadow .15s;
+      animation: fadeIn .5s .5s ease both;
+      letter-spacing: .3px;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(59,130,246,.4); }
+    .btn:hover::after { opacity: 1; }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .btn-inner { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--success);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: .95rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(16,185,129,.35);
+      transition: transform .4s cubic-bezier(.16,1,.3,1);
+      z-index: 100;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error-toast { background: var(--error); box-shadow: 0 8px 24px rgba(239,68,68,.35); }
+
+    .divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: .8rem;
+      margin: 4px 0 8px;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 38%;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider::before { right: 0; }
+    .divider::after  { left: 0; }
+
+    @media(max-width:480px) {
+      .card { padding: 32px 24px; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <div class="logo-wrap">
+      <!-- land/map icon -->
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/>
+      </svg>
+    </div>
+    <h1>قطع الأراضي</h1>
+    <p class="subtitle">يرجى تعبئة البيانات التالية بدقة</p>
+  </div>
+
+  <form id="mainForm" novalidate>
+    <div class="form-grid">
+
+      <!-- العنوان -->
+      <div class="field">
+        <label for="f_address">
+          <span>📍</span> العنوان <span class="req">*</span>
+        </label>
+        <div class="input-wrap">
+          <input type="text" id="f_address" name="entry.ENTRY_ADDRESS"
+                 placeholder="أدخل العنوان الكامل للقطعة" autocomplete="off"/>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+        </div>
+        <span class="err-msg" id="err_address">⚠ هذا الحقل مطلوب</span>
+      </div>
+
+      <!-- المساحة -->
+      <div class="field">
+        <label for="f_area">
+          <span>📐</span> المساحة <span class="req">*</span>
+        </label>
+        <div class="input-wrap">
+          <input type="text" id="f_area" name="entry.ENTRY_AREA"
+                 placeholder="مثال: 500 م²" autocomplete="off"/>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M3 9h18M9 3v18"/>
+          </svg>
+        </div>
+        <span class="err-msg" id="err_area">⚠ هذا الحقل مطلوب</span>
+      </div>
+
+      <!-- رقم الهاتف -->
+      <div class="field">
+        <label for="f_phone">
+          <span>📞</span> رقم الهاتف <span class="req">*</span>
+        </label>
+        <div class="input-wrap">
+          <input type="tel" id="f_phone" name="entry.ENTRY_PHONE"
+                 placeholder="07xxxxxxxxx" autocomplete="tel" dir="ltr" style="text-align:right"/>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+          </svg>
+        </div>
+        <span class="err-msg" id="err_phone">⚠ أدخل رقم هاتف صحيح</span>
+      </div>
+
+      <!-- الملاحظات -->
+      <div class="field">
+        <label for="f_notes">
+          <span>📝</span> الملاحظات
+        </label>
+        <div class="input-wrap textarea-wrap">
+          <textarea id="f_notes" name="entry.ENTRY_NOTES"
+                    placeholder="أي معلومات إضافية تريد إضافتها..."></textarea>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:28px;">
+      <div class="divider">إرسال البيانات</div>
+      <button type="submit" class="btn" id="submitBtn">
+        <span class="btn-inner">
+          <span id="btnText">إرسال البيانات</span>
+          <div class="spinner" id="spinner"></div>
+          <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ============================================================
+  //  Google Form Configuration
+  //  استبدل القيم أدناه بـ entry IDs الحقيقية من Google Form
+  // ============================================================
+  const GOOGLE_FORM_ACTION =
+    "https://docs.google.com/forms/d/e/1FAIpQLScnHVaiAuFz0m4gkSLtKVKQKWU4laOekT6ih3X34uKzsWK6Jw/formResponse";
+
+  // كيف تحصل على entry IDs:
+  // 1. افتح Google Form الخاص بك
+  // 2. اضغط على (⋮) → "الحصول على رابط مسبق التعبئة"
+  // 3. عبّئ الحقول وستظهر الـ IDs في الرابط بصيغة entry.XXXXXXXXX
+  // أو: انقر بزر الفأرة الأيمن على أي حقل في الفورم → "فحص العنصر" وابحث عن name="entry.XXX"
+
+  const ENTRY_IDS = {
+    address : "entry.116116748",
+    area    : "entry.1397232774",
+    phone   : "entry.1963743921",
+    notes   : "entry.169747718",
+  };
+  // ============================================================
+
+  // تحديث name attributes
+  document.getElementById('f_address').name = ENTRY_IDS.address;
+  document.getElementById('f_area').name    = ENTRY_IDS.area;
+  document.getElementById('f_phone').name   = ENTRY_IDS.phone;
+  document.getElementById('f_notes').name   = ENTRY_IDS.notes;
+
+  const form      = document.getElementById('mainForm');
+  const btn       = document.getElementById('submitBtn');
+  const spinner   = document.getElementById('spinner');
+  const sendIcon  = document.getElementById('sendIcon');
+  const btnText   = document.getElementById('btnText');
+  const toast     = document.getElementById('toast');
+
+  function showToast(msg, isError=false) {
+    toast.textContent = msg;
+    toast.className = 'toast' + (isError ? ' error-toast' : '') + ' show';
+    setTimeout(() => toast.className = 'toast' + (isError ? ' error-toast' : ''), 3500);
+  }
+
+  function validate() {
+    let ok = true;
+    const fields = [
+      { id: 'f_address', errId: 'err_address', check: v => v.trim().length > 0 },
+      { id: 'f_area',    errId: 'err_area',    check: v => v.trim().length > 0 },
+      { id: 'f_phone',   errId: 'err_phone',   check: v => /^[0-9+\s\-]{7,15}$/.test(v.trim()) },
+    ];
+    fields.forEach(({id, errId, check}) => {
+      const el  = document.getElementById(id);
+      const err = document.getElementById(errId);
+      if (!check(el.value)) {
+        el.classList.add('error');
+        err.classList.add('show');
+        ok = false;
+      } else {
+        el.classList.remove('error');
+        err.classList.remove('show');
+      }
+    });
+    return ok;
+  }
+
+  // remove error on input
+  ['f_address','f_area','f_phone'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      document.getElementById(id).classList.remove('error');
+      document.getElementById('err_' + id.replace('f_','')).classList.remove('show');
+    });
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    // loading state
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    sendIcon.style.display = 'none';
+    btnText.textContent = 'جاري الإرسال...';
+
+    const data = new FormData();
+    data.append(ENTRY_IDS.address, document.getElementById('f_address').value.trim());
+    data.append(ENTRY_IDS.area,    document.getElementById('f_area').value.trim());
+    data.append(ENTRY_IDS.phone,   document.getElementById('f_phone').value.trim());
+    data.append(ENTRY_IDS.notes,   document.getElementById('f_notes').value.trim());
+
+    try {
+      // Google Forms doesn't allow CORS, so we use no-cors mode
+      await fetch(GOOGLE_FORM_ACTION, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: data,
+      });
+      // no-cors means we can't read response, but submission goes through
+      showToast('✅ تم إرسال البيانات بنجاح!');
+      form.reset();
+    } catch (err) {
+      showToast('❌ حدث خطأ، يرجى المحاولة مجدداً', true);
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      sendIcon.style.display = 'block';
+      btnText.textContent = 'إرسال البيانات';
+    }
+  });
+</script>
+</body>
+</html>
